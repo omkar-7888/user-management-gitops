@@ -1,0 +1,16 @@
+apiVersion: v1  # Service banane ke liye Kubernetes API version
+kind: Service   # Kubernetes ko bata rahe hain ki Service banana hai
+
+metadata:
+  name: backend-service  # Service ka naam aur internal DNS name
+
+spec:
+  type: ClusterIP  # Service sirf cluster ke andar accessible hogi
+
+  selector:
+    app: backend  # Is label wale backend Pods ko traffic bhejegi
+
+  ports:
+    - protocol: TCP  # Network communication ka protocol
+      port: 5000  # Service ka port
+      targetPort: 5000  # Backend container ka actual application port

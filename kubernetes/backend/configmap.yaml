@@ -1,0 +1,13 @@
+apiVersion: v1  # ConfigMap banane ke liye Kubernetes API version
+kind: ConfigMap  # Normal configuration store karne wala resource
+
+metadata:
+  name: backend-config  # Deployment ke configMapRef se match hona chahiye
+
+data:  # Environment variables yahan define karenge
+
+  PORT: "5000"  # Node.js backend kis port par chalega
+
+  NODE_ENV: "production"  # Application production mode mein chalegi
+
+  CORS_ORIGIN: "http://localhost"  # Temporary valid URL, baad mein update karenge

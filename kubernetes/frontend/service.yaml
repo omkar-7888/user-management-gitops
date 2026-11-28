@@ -1,0 +1,16 @@
+apiVersion: v1  # Service banane ke liye Kubernetes API version
+kind: Service  # Kubernetes ko Service banane ke liye bata rahe hain
+
+metadata:
+  name: frontend-service  # Frontend Service ka naam
+
+spec:
+  type: LoadBalancer  # AWS Load Balancer ke through website expose karna
+
+  selector:
+    app: frontend  # Is label wale frontend Pods ko traffic bhejna
+
+  ports:
+    - protocol: TCP  # Network communication ka protocol
+      port: 80  # Service ka port
+      targetPort: 80  # Nginx container ka actual port
