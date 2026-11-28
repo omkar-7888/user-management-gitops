@@ -1,0 +1,36 @@
+apiVersion: apps/v1  # Deployment banane ke liye Kubernetes API version
+kind: Deployment     # Kubernetes ko bata rahe hain ki Deployment banana hai
+
+metadata:
+  name: backend-deployment  # Deployment ka naam
+
+spec:
+  replicas: 1  # Backend ka 1 Pod chalana hai
+
+  selector:
+    matchLabels:
+      app: backend  # Deployment is label se apne Pods ko pehchanega
+
+  template:  # Pod banane ka blueprint
+    metadata:
+      labels:
+        app: backend  # Pod ka label, selector se match hona chahiye
+
+    spec:
+      containers:  # Pod ke andar chalne wale containers
+
+        - name: backend  # Container ka naam
+
+          # ECR se existing backend Docker image pull karenge
+          image: 898732117236.dkr.ecr.us-west-2.amazonaws.com/user-management-backend:2c38eceef30fb23d75685e612b7fd6b324f0f26a
+
+          ports:
+            - containerPort: 5000  # Node.js application is port par chalti hai
+
+          envFrom:  # Environment variables container mein inject karna
+
+            - configMapRef:
+                name: backend-config  # Normal configuration yahan se milegi
+
+            - secretRef:
+                name: backend-secret  # Sensitive DATABASE_URL yahan se milega

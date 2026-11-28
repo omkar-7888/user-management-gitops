@@ -1,0 +1,38 @@
+apiVersion: apps/v1  # Deployment banane ke liye API version
+kind: Deployment  # Frontend Deployment banana hai
+
+metadata:
+  name: frontend-deployment  # Deployment ka naam
+
+spec:
+  replicas: 1  # Frontend ka 1 Pod chalana hai
+
+  selector:
+    matchLabels:
+      app: frontend  # Deployment apne Pods ko is label se pehchanega
+
+  template:  # Pod banane ka blueprint
+    metadata:
+      labels:
+        app: frontend  # Pod ka label
+
+    spec:
+      containers:
+        - name: frontend  # Container ka naam
+
+          # ECR se corrected frontend image pull karenge
+          image: 898732117236.dkr.ecr.us-west-2.amazonaws.com/user-management-frontend:eks-v1
+
+          ports:
+            - containerPort: 80  # Nginx is port par chalega
+
+          volumeMounts:  # Configuration file container mein mount karna
+            - name: nginx-config  # Neeche defined volume ka naam
+              mountPath: /etc/nginx/conf.d/default.conf  # Nginx configuration file ka path
+              subPath: default.conf  # ConfigMap se sirf ye file mount karni hai
+              readOnly: true  # Container configuration file modify nahi kar sakta
+
+      volumes:  # Pod ke liye volume define karna
+        - name: nginx-config  # Volume ka naam
+          configMap:
+            name: frontend-nginx-config  # Configuration is ConfigMap se milegi
