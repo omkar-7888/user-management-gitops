@@ -1,0 +1,152 @@
+
+# Day 17 - Kubernetes Health Probes
+
+## 1. Health Probes
+
+Kubelet application ki health check karne ke liye
+probes use karta hai.
+
+## 2. Liveness Probe
+
+- Application alive hai ya nahi?
+- Fail hone par container restart hota hai.
+- Hung application ko recover karne mein useful.
+
+Troubleshooting:
+- Symptom: Restart count increase ho raha hai.
+- Evidence: Liveness probe failed.
+- Root cause: Wrong port (81 instead of 80).
+- Fix: Correct port configure karo.
+- Verify: Pod Running, restart count stable.
+
+Commands:
+kubectl get pod liveness-test
+kubectl describe pod liveness-test
+kubectl logs liveness-test --previous
+
+
+## 3. Readiness Probe
+
+- Application traffic lene ke liye ready hai ya nahi?
+- Fail hone par normal Service traffic nahi milta.
+- Container restart nahi hota.
+
+Troubleshooting:
+- Symptom: Pod Running but 0/1 Ready.
+- Evidence: Readiness probe failed.
+- Root cause: Wrong port (81 instead of 80).
+- Fix: Correct port configure karo.
+- Verify: Pod 1/1 Ready, Service HTTP 200 OK.
+
+Commands:
+kubectl get pod readiness-test
+kubectl describe pod readiness-test
+kubectl get endpointslices
+
+Note: Readiness Probe firewall nahi hai.
+Direct Pod IP se application accessible ho sakti hai.
+
+
+## 4. Startup Probe
+
+- Application successfully start hui hai ya nahi?
+- Slow-starting applications ke liye useful.
+- Pass hone tak Liveness aur Readiness wait karti hain.
+- Failure threshold reach hone par container restart.
+
+Troubleshooting:
+- Symptom: Pod 0/1 Ready and restarting.
+- Evidence: Startup probe failed.
+- Root cause: Wrong port (81 instead of 80).
+- Fix: Correct port configure karo.
+- Verify: Pod 1/1 Running, no further restarts.
+
+Commands:
+kubectl get pod startup-test
+kubectl describe pod startup-test
+
+
+## 5. Important Parameters
+
+initialDelaySeconds : Check shuru karne se pehle wait.
+periodSeconds       : Checks ke beech ka interval.
+timeoutSeconds      : Response ka maximum wait.
+failureThreshold    : Consecutive failures ki limit.
+successThreshold    : Required consecutive successes.
+
+HTTP status 200-399 = Probe success.
+
+
+## 6. Actual Project
+
+Backend:
+- Endpoint: /api/health
+- Port: 5000
+- Startup + Liveness + Readiness
+- Startup budget: 24 x 5 = approx 120 seconds.
+- Reason: Backend startup se pehle Prisma migrations.
+
+Frontend:
+- Endpoint: /
+- Port: 80
+- Liveness + Readiness
+- Nginx quickly start hota hai, isliye Startup omitted.
+
+Limitation:
+Backend health endpoint DB connectivity check nahi karta.
+Frontend probes sirf Nginx HTTP response check karti hain.
+
+
+## 7. Important Commands
+
+# Pod status
+kubectl get pods
+
+# Live monitoring
+kubectl get pods -w
+
+# Events and failure reason
+kubectl describe pod <pod-name>
+
+# Application logs
+kubectl logs <pod-name>
+
+# Previous container logs
+kubectl logs <pod-name> --previous
+
+# Service endpoints
+kubectl get endpointslices
+
+# YAML validation
+kubectl apply --dry-run=server -f deployment.yaml
+
+# Apply configuration
+kubectl apply -f deployment.yaml
+
+# Verify deployment
+kubectl rollout status deployment/<deployment-name>
+
+
+## 8. Remember
+
+- Liveness  = Restart management.
+- Readiness = Traffic management.
+- Startup   = Startup protection.
+
+- Wrong probe can restart a healthy application.
+- Avoid unnecessary DB checks in Liveness Probe.
+- Set probe timings using actual application behaviour.
+- Running Pod does not guarantee a healthy application.
+
+Troubleshooting flow:
+Symptom -> Evidence -> Scope -> Hypothesis -> Test
+-> Root Cause -> Fix -> Verify -> Prevent
+
+
+## 9. Practical Completed
+
+- Backend and Frontend probes implemented.
+- All 3 probe failures reproduced and fixed.
+- CRUD functionality tested successfully.
+- GitHub PR #3 merged.
+- No application code or Dockerfile changes.
