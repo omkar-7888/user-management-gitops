@@ -31,21 +31,99 @@ spec:
             - secretRef:
                 name: backend-secret
 
-          # NEW: Node.js ko trusted CA certificate
-          # ka location bata rahe hain
+          # Node.js ko trusted CA certificate
+          # ka location bata rahe hain.
           env:
             - name: NODE_EXTRA_CA_CERTS
               value: /etc/rds-certs/rds-ca.pem
 
-          # NEW: Certificate ko container ke andar
-          # ek folder mein available kar rahe hain
+          # Certificate ko container ke andar
+          # ek folder mein available kar rahe hain.
           volumeMounts:
             - name: rds-ca-volume
               mountPath: /etc/rds-certs
               readOnly: true
 
-      # NEW: Certificate ConfigMap ko volume
-      # ke source ke roop mein use kar rahe hain
+          # =====================================
+          # NEW: STARTUP PROBE
+          # =====================================
+
+          # Backend application completely start
+          # hui hai ya nahi, ye check karega.
+          startupProbe:
+
+            # HTTP request bhejkar check karo.
+            httpGet:
+
+              # Backend ka health check endpoint.
+              path: /api/health
+
+              # Backend application ka port.
+              port: 5000
+
+            # Har 5 seconds mein check karo.
+            periodSeconds: 5
+
+            # Response ke liye maximum 2 seconds wait.
+            timeoutSeconds: 2
+
+            # Lagatar 24 failures par container restart.
+            # 24 x 5 = approximately 120 seconds
+            # ka startup budget milega.
+            failureThreshold: 24
+
+          # =====================================
+          # NEW: LIVENESS PROBE
+          # =====================================
+
+          # Backend application zinda hai aur
+          # response de rahi hai ya nahi.
+          livenessProbe:
+
+            httpGet:
+              path: /api/health
+              port: 5000
+
+            # Har 10 seconds mein health check karo.
+            periodSeconds: 10
+
+            # Response ke liye maximum 2 seconds wait.
+            timeoutSeconds: 2
+
+            # Lagatar 3 checks fail hone par
+            # backend container restart karo.
+            failureThreshold: 3
+
+          # =====================================
+          # NEW: READINESS PROBE
+          # =====================================
+
+          # Backend traffic receive karne ke liye
+          # ready hai ya nahi, ye check karega.
+          readinessProbe:
+
+            httpGet:
+              path: /api/health
+              port: 5000
+
+            # Har 5 seconds mein readiness check karo.
+            periodSeconds: 5
+
+            # Response ke liye maximum 2 seconds wait.
+            timeoutSeconds: 2
+
+            # Lagatar 3 checks fail hone par
+            # Pod ko Not Ready mark karo.
+            # Service is Pod ko traffic nahi bhejegi.
+            # Container restart nahi hoga.
+            failureThreshold: 3
+
+            # Ek successful check ke baad
+            # readiness dobara successful ho jayegi.
+            successThreshold: 1
+
+      # Certificate ConfigMap ko volume
+      # ke source ke roop mein use kar rahe hain.
       volumes:
         - name: rds-ca-volume
           configMap:
