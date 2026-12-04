@@ -1,0 +1,119 @@
+# Day 18 — Kubernetes Resource Management & Scaling
+
+## 1. Requests and Limits
+
+- **Request:** Scheduler ko batata hai ki Pod schedule karne ke liye kitne resources chahiye.
+- **Limit:** Container ke resource usage ki maximum boundary.
+- 1000m CPU = 1 CPU core.
+- Actual resource consumption application workload par depend karta hai.
+
+## 2. OOMKilled
+
+Memory limit exceed hone par container kill ho sakta hai.
+
+**Practical:** 128Mi limit wale container ne 256Mi memory allocate karne ki koshish ki.
+
+- Result: OOMKilled, Exit Code 137.
+- Fix: Memory limit 512Mi ki.
+- Production mein memory leak ho toh application code fix karna zaroori hai.
+
+Command: `kubectl describe pod oom-test`
+
+## 3. CPU Throttling
+
+CPU limit reach hone par container ko additional CPU time nahi milta. Application slow ho sakti hai, lekin CPU throttling directly container ko kill nahi karti.
+
+**Practical:** CPU-intensive container with 100m limit.
+
+Command: `kubectl exec cpu-test -- cat /sys/fs/cgroup/cpu.stat`
+
+`nr_throttled` increase hone se throttling verify hui.
+
+## 4. Manual Scaling
+
+Deployment ke replicas manually increase ya decrease karna.
+
+Command: `kubectl scale deployment frontend-deployment --replicas=3`
+
+Service ready Pods ko traffic distribute karti hai.
+
+## 5. Metrics Server
+
+CPU aur memory usage metrics provide karta hai.
+
+Commands:
+- `kubectl top nodes`
+- `kubectl top pods`
+
+Cluster recreate karne par Metrics Server dobara install karna hoga. Learning environment mein latest release use kiya; production mein version pin karna better hai.
+
+## 6. Horizontal Pod Autoscaler (HPA)
+
+Resource utilization ke according automatically Pods increase/decrease karta hai.
+
+CPU utilization = Actual CPU usage / CPU request × 100
+
+Desired replicas = ceil(Current replicas × Current utilization / Target utilization)
+
+**Practical result:**
+- Minimum replicas: 1
+- Maximum replicas: 3
+- CPU target: 50%
+- Automatic scale-up: 1 → 3
+- Automatic scale-down: 3 → 1
+
+Default scale-down stabilization window: 300 seconds.
+
+HPA Pods scale karta hai, worker nodes nahi.
+
+## 7. Actual Project Implementation
+
+| Resource | Backend | Frontend |
+|---|---|---|
+| CPU Request | 100m | 50m |
+| CPU Limit | 500m | 200m |
+| Memory Request | 128Mi | 32Mi |
+| Memory Limit | 512Mi | 128Mi |
+
+Frontend HPA:
+- Minimum replicas: 1
+- Maximum replicas: 3
+- CPU target: 60%
+- Frontend Deployment se replicas field remove ki.
+
+Backend HPA abhi implement nahi kiya kyunki database migration container startup par execute hoti hai.
+
+Final observed metrics:
+- Backend: 1m CPU, 45Mi RAM.
+- Frontend: 1m CPU, 3Mi RAM.
+- Frontend HPA: 2% / 60%.
+- Both Pods Running, zero restarts.
+- Website Add operation successfully tested.
+
+Resource values initial learning configuration hain, production load testing pending hai.
+
+## 8. Real Troubleshooting — RDS Secret
+
+**Problem:** AccessDeniedException aur empty Kubernetes Secret.
+
+**Root cause:** RDS recreate hone par Secrets Manager ARN change hua. IAM permission naye ARN ke liye missing thi. Previous shell pipeline mein Python fail hone ke baad bhi kubectl execute hua.
+
+**Fix:**
+- IAM permission correct ki.
+- Empty Kubernetes Secret delete kiya.
+- Python script mein credentials validate karne ke baad hi kubectl execute kiya.
+
+**Prevention:** Failed credential retrieval ke baad Secret creation execute nahi honi chahiye.
+
+## 9. Important Commands
+
+- `kubectl get hpa`
+- `kubectl describe hpa frontend-hpa`
+- `kubectl top pods`
+- `kubectl describe pod <pod-name>`
+- `kubectl rollout status deployment/frontend-deployment`
+- `kubectl apply --dry-run=server -f kubernetes/frontend/`
+
+## 10. Day 18 Learning Outcome
+
+Resource management, OOMKilled, CPU throttling, manual scaling, automatic scaling aur actual project mein HPA implementation.

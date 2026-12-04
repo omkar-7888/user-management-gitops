@@ -1,0 +1,28 @@
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+
+metadata:
+  name: frontend-hpa
+
+spec:
+  # Kis Deployment ko scale karna hai.
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: frontend-deployment
+
+  # Minimum 1 Pod hamesha rahega.
+  minReplicas: 1
+
+  # Maximum 3 Pods tak scale karenge.
+  maxReplicas: 3
+
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+
+          # CPU request ka average 60% target.
+          averageUtilization: 60
