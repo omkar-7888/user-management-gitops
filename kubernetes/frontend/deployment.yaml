@@ -5,7 +5,7 @@ metadata:
   name: frontend-deployment  # Deployment ka naam
 
 spec:
-  replicas: 1  # Frontend ka 1 Pod chalana hai
+
 
   selector:
     matchLabels:
@@ -25,6 +25,17 @@ spec:
 
           ports:
             - containerPort: 80  # Nginx is port par chalega
+
+          resources:
+            requests:
+              # Nginx container ki resource requirement.
+              cpu: "50m"
+              memory: "32Mi"
+
+            limits:
+              # Maximum allowed resources.
+              cpu: "200m"
+              memory: "128Mi"
 
           volumeMounts:  # Configuration file container mein mount karna
             - name: nginx-config  # Neeche defined volume ka naam

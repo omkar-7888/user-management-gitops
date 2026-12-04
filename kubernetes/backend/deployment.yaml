@@ -24,6 +24,16 @@ spec:
 
           ports:
             - containerPort: 5000
+          resources:
+            requests:
+            # Scheduling ke liye CPU aur RAM requirement.
+              cpu: "100m"
+              memory: "128Mi"
+
+            limits:
+            # Maximum CPU aur RAM usage.
+              cpu: "500m"
+              memory: "512Mi"
 
           envFrom:
             - configMapRef:
