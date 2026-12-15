@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: ConfigMap
+
+metadata:
+  name: backend-config
+
+data:
+  # Environment variables values.yaml se aayenge.
+  PORT: {{ .Values.backend.config.PORT | quote }}
+
+  NODE_ENV: {{ .Values.backend.config.NODE_ENV | quote }}
+
+  CORS_ORIGIN: {{ .Values.backend.config.CORS_ORIGIN | quote }}

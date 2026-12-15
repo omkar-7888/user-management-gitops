@@ -1,0 +1,29 @@
+apiVersion: v1  # ConfigMap banane ke liye API version
+kind: ConfigMap  # Nginx configuration store karne ke liye
+
+metadata:
+  name: frontend-nginx-config  # Frontend Deployment ke ConfigMap name se match hoga
+
+data:
+  default.conf: |  # Nginx configuration file, | se multiline content likh sakte hain
+
+    server {
+        listen 80;  # Nginx port 80 par requests receive karega
+
+        root /usr/share/nginx/html;  # React ki built files yahan stored hain
+        index index.html;  # Website ki main HTML file
+
+        location / {  # Normal website requests handle karna
+            try_files $uri $uri/ /index.html;  # File nahi mili toh React ko routing handle karne do
+        }
+
+        location /api/ {  # API requests ko handle karna
+
+            proxy_pass http://backend-service:5000;  # Request backend Service ko forward karna
+
+            proxy_set_header Host $host;  # Original website ka host backend ko batana
+            proxy_set_header X-Real-IP $remote_addr;  # Nginx se connect hone wale client ka IP
+            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;  # Request ki IP chain preserve karna
+            proxy_set_header X-Forwarded-Proto $scheme;  # HTTP ya HTTPS protocol batana
+        }
+    }
