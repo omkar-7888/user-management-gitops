@@ -1,0 +1,68 @@
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: backend-deployment
+
+spec:
+  # Backend replicas values.yaml se aayenge.
+  replicas: {{ .Values.backend.replicaCount }}
+
+  selector:
+    matchLabels:
+      app: backend
+
+  template:
+    metadata:
+      labels:
+        app: backend
+
+    spec:
+      containers:
+        - name: backend
+
+          # ECR repository aur image tag dynamically aayenge.
+          image: "{{ .Values.backend.image.repository }}:{{ .Values.backend.image.tag }}"
+
+          ports:
+            - containerPort: {{ .Values.backend.containerPort }}
+
+          # Poora CPU aur memory configuration block.
+          resources:
+            {{- toYaml .Values.backend.resources | nindent 12 }}
+
+          envFrom:
+            - configMapRef:
+                name: backend-config
+
+            # Existing Kubernetes Secret ka reference.
+            - secretRef:
+                name: {{ .Values.backend.existingSecret }}
+
+          # RDS TLS certificate configuration unchanged.
+          env:
+            - name: NODE_EXTRA_CA_CERTS
+              value: /etc/rds-certs/rds-ca.pem
+
+          volumeMounts:
+            - name: rds-ca-volume
+              mountPath: /etc/rds-certs
+              readOnly: true
+
+          # Poora startup probe values.yaml se aayega.
+          startupProbe:
+            {{- toYaml .Values.backend.startupProbe | nindent 12 }}
+
+          # Poora liveness probe values.yaml se aayega.
+          livenessProbe:
+            {{- toYaml .Values.backend.livenessProbe | nindent 12 }}
+
+          # Poora readiness probe values.yaml se aayega.
+          readinessProbe:
+            {{- toYaml .Values.backend.readinessProbe | nindent 12 }}
+
+      # Existing RDS certificate ConfigMap.
+      volumes:
+        - name: rds-ca-volume
+          configMap:
+            name: rds-ca-config

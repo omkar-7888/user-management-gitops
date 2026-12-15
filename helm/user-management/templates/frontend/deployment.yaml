@@ -1,0 +1,55 @@
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: frontend-deployment
+
+spec:
+  # HPA disabled hai tabhi replicas field generate hogi.
+  {{- if not .Values.frontend.autoscaling.enabled }}
+  replicas: {{ .Values.frontend.replicaCount }}
+  {{- end }}
+
+  selector:
+    matchLabels:
+      app: frontend
+
+  template:
+    metadata:
+      labels:
+        app: frontend
+
+    spec:
+      containers:
+        - name: frontend
+
+          # ECR image repository aur tag.
+          image: "{{ .Values.frontend.image.repository }}:{{ .Values.frontend.image.tag }}"
+
+          ports:
+            - containerPort: {{ .Values.frontend.containerPort }}
+
+          # CPU aur memory configuration.
+          resources:
+            {{- toYaml .Values.frontend.resources | nindent 12 }}
+
+          # Existing Nginx configuration unchanged.
+          volumeMounts:
+            - name: nginx-config
+              mountPath: /etc/nginx/conf.d/default.conf
+              subPath: default.conf
+              readOnly: true
+
+          # Frontend liveness probe.
+          livenessProbe:
+            {{- toYaml .Values.frontend.livenessProbe | nindent 12 }}
+
+          # Frontend readiness probe.
+          readinessProbe:
+            {{- toYaml .Values.frontend.readinessProbe | nindent 12 }}
+
+      # Existing Nginx ConfigMap reference.
+      volumes:
+        - name: nginx-config
+          configMap:
+            name: frontend-nginx-config

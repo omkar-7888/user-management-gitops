@@ -1,0 +1,17 @@
+# Helm Chart ka API version.
+apiVersion: v2
+
+# Apne Helm Chart ka naam.
+name: user-management
+
+# Apne project ki information.
+description: Helm Chart for User Management Application
+
+# Application deploy karne wala Chart.
+type: application
+
+# Helm Chart ka initial version.
+version: 0.1.0
+
+# Application ka initial informational version.
+appVersion: "1.0.0"
