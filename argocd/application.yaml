@@ -1,0 +1,24 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+
+metadata:
+  name: user-management
+  namespace: argocd  # Argo CD Application khud kis namespace mein rahegi
+
+spec:
+  project: default  # Argo CD ka project
+
+  source:
+    repoURL: https://github.com/omkar-7888/user-management-gitops.git
+    targetRevision: main  # GitHub ki kaunsi branch monitor karni hai
+    path: helm/user-management  # Helm chart ka folder
+
+  destination:
+    server: https://kubernetes.default.svc  # Current Kubernetes cluster
+    namespace: default  # Actual application yahan deploy hogi
+
+  syncPolicy:
+    automated:
+      enabled: true  # Git changes automatically deploy karo
+      selfHeal: true  # Manual configuration drift automatically fix karo
+      prune: true  # Git se removed managed resources delete karo
