@@ -3,44 +3,35 @@
 # ==========================================
 
 backend:
-
   # Backend ke kitne Pods chalane hain.
   replicaCount: 1
-
   # Backend ki existing ECR Docker image.
   image:
     repository: 898732117236.dkr.ecr.us-west-2.amazonaws.com/user-management-backend
-    tag: "2c38eceef30fb23d75685e612b7fd6b324f0f26a"
-
+    tag: "eac057d47406de53cd3d5ca4e68837311d862dfc"
   # Backend application ka container port.
   containerPort: 5000
-
   # Backend Service configuration.
   service:
     type: ClusterIP
     port: 5000
     targetPort: 5000
-
   # CPU aur memory configuration.
   resources:
     requests:
       cpu: "100m"
       memory: "128Mi"
-
     limits:
       cpu: "500m"
       memory: "512Mi"
-
   # Backend environment variables.
   config:
     PORT: "5000"
     NODE_ENV: "production"
     CORS_ORIGIN: "http://localhost"
-
   # Existing Kubernetes Secret ka naam.
   # Actual database credentials yahan nahi rakhenge.
   existingSecret: backend-secret
-
   # Backend startup health check.
   startupProbe:
     httpGet:
@@ -49,7 +40,6 @@ backend:
     periodSeconds: 5
     timeoutSeconds: 2
     failureThreshold: 24
-
   # Backend liveness health check.
   livenessProbe:
     httpGet:
@@ -58,7 +48,6 @@ backend:
     periodSeconds: 10
     timeoutSeconds: 2
     failureThreshold: 3
-
   # Backend readiness health check.
   readinessProbe:
     httpGet:
@@ -68,41 +57,31 @@ backend:
     timeoutSeconds: 2
     failureThreshold: 3
     successThreshold: 1
-
-
 # ==========================================
 # FRONTEND CONFIGURATION
 # ==========================================
-
 frontend:
-
   # HPA disabled hone par replica count use hoga.
   replicaCount: 1
-
   # Frontend ki existing ECR Docker image.
   image:
     repository: 898732117236.dkr.ecr.us-west-2.amazonaws.com/user-management-frontend
-    tag: "eks-v1"
-
+    tag: "eac057d47406de53cd3d5ca4e68837311d862dfc"
   # Nginx container ka port.
   containerPort: 80
-
   # Frontend Service configuration.
   service:
     type: LoadBalancer
     port: 80
     targetPort: 80
-
   # CPU aur memory configuration.
   resources:
     requests:
       cpu: "50m"
       memory: "32Mi"
-
     limits:
       cpu: "200m"
       memory: "128Mi"
-
   # Frontend liveness health check.
   livenessProbe:
     httpGet:
@@ -112,7 +91,6 @@ frontend:
     periodSeconds: 10
     timeoutSeconds: 2
     failureThreshold: 3
-
   # Frontend readiness health check.
   readinessProbe:
     httpGet:
@@ -123,15 +101,11 @@ frontend:
     timeoutSeconds: 2
     failureThreshold: 3
     successThreshold: 1
-
   # Frontend Horizontal Pod Autoscaler.
   autoscaling:
-
     # HPA enable ya disable karne ke liye.
     enabled: true
-
     minReplicas: 1
     maxReplicas: 3
-
     # CPU utilization target percentage.
     targetCPUUtilizationPercentage: 60
