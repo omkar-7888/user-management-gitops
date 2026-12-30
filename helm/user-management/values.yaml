@@ -8,7 +8,7 @@ backend:
   # Backend ki existing ECR Docker image.
   image:
     repository: 898732117236.dkr.ecr.us-west-2.amazonaws.com/user-management-backend
-    tag: "eac057d47406de53cd3d5ca4e68837311d862dfc"
+    tag: "2bc923a9561bdf7306e66b71036a5bfc70686672"
   # Backend application ka container port.
   containerPort: 5000
   # Backend Service configuration.
@@ -66,7 +66,7 @@ frontend:
   # Frontend ki existing ECR Docker image.
   image:
     repository: 898732117236.dkr.ecr.us-west-2.amazonaws.com/user-management-frontend
-    tag: "eac057d47406de53cd3d5ca4e68837311d862dfc"
+    tag: "2bc923a9561bdf7306e66b71036a5bfc70686672"
   # Nginx container ka port.
   containerPort: 80
   # Frontend Service configuration.
