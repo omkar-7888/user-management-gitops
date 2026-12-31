@@ -1,0 +1,54 @@
+# Prometheus configuration
+prometheus:
+  service:
+    type: ClusterIP
+
+  prometheusSpec:
+    # Metrics 30 seconds mein collect honge
+    scrapeInterval: 30s
+
+    # Historical metrics 2 days tak retain karenge
+    retention: 5d
+
+    # Prometheus ke liye CPU aur memory resources
+    resources:
+      requests:
+        cpu: 200m
+        memory: 512Mi
+      limits:
+        cpu: 500m
+        memory: 1Gi
+
+# Grafana configuration
+grafana:
+  enabled: true
+
+  service:
+    type: ClusterIP
+
+  # Abhi permanent storage nahi chahiye
+  persistence:
+    enabled: false
+
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 300m
+      memory: 512Mi
+
+# Alertmanager configuration
+alertmanager:
+  enabled: true
+
+  service:
+    type: ClusterIP
+
+# Worker node metrics
+nodeExporter:
+  enabled: true
+
+# Kubernetes object state metrics
+kubeStateMetrics:
+  enabled: true
